@@ -187,7 +187,7 @@ struct apriltag_detector
     workerpool_t *wp;
 
     // Used for thread safety.
-    pthread_mutex_t mutex;
+    apriltag_pthread_mutex_t mutex;
 };
 
 // Represents the detection of a tag. These are returned to the user

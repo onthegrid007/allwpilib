@@ -360,7 +360,7 @@ endif()
 
 if(WPILIB_WITH_CSCORE)
     set(CSCORE_DEP_REPLACE "find_dependency(cscore)")
-    find_package(OpenCV REQUIRED)
+    find_package(OpenCV QUIET)
     add_subdirectory(cscore)
 endif()
 

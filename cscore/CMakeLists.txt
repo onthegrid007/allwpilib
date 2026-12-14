@@ -23,7 +23,7 @@ if(APPLE)
             LINK_FLAGS
                 "-framework CoreFoundation -framework AVFoundation -framework Foundation -framework CoreMedia -framework CoreVideo -framework IOKit"
     )
-elseif(MSVC)
+elseif(WIN32)
     target_sources(cscore PRIVATE ${cscore_windows_src})
     target_compile_definitions(cscore PUBLIC -DNOMINMAX)
     target_compile_definitions(cscore PRIVATE -D_CRT_SECURE_NO_WARNINGS)

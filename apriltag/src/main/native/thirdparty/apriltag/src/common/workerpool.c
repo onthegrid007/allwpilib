@@ -47,13 +47,13 @@ struct workerpool {
     zarray_t *tasks;
     int taskspos;
 
-    pthread_t *threads;
+    apriltag_pthread_t *threads;
     int *status;
 
-    pthread_mutex_t mutex;
-    pthread_cond_t startcond;   // used to signal the availability of work
+    apriltag_pthread_mutex_t mutex;
+    apriltag_pthread_cond_t startcond;   // used to signal the availability of work
     bool start_predicate;       // predicate that prevents spurious wakeups on startcond
-    pthread_cond_t endcond;     // used to signal completion of all work
+    apriltag_pthread_cond_t endcond;     // used to signal completion of all work
 
     int end_count; // how many threads are done?
 };
@@ -71,16 +71,16 @@ void *worker_thread(void *p)
     while (1) {
         struct task *task;
 
-        pthread_mutex_lock(&wp->mutex);
+        apriltag_pthread_mutex_lock(&wp->mutex);
         while (wp->taskspos == zarray_size(wp->tasks) || !wp->start_predicate) {
             wp->end_count++;
-            pthread_cond_broadcast(&wp->endcond);
-            pthread_cond_wait(&wp->startcond, &wp->mutex);
+            apriltag_pthread_cond_broadcast(&wp->endcond);
+            apriltag_pthread_cond_wait(&wp->startcond, &wp->mutex);
         }
 
         zarray_get_volatile(wp->tasks, wp->taskspos, &task);
         wp->taskspos++;
-        pthread_mutex_unlock(&wp->mutex);
+        apriltag_pthread_mutex_unlock(&wp->mutex);
 
         // we've been asked to exit.
         if (task->f == NULL)
@@ -102,27 +102,27 @@ workerpool_t *workerpool_create(int nthreads)
     wp->start_predicate = false;
 
     if (nthreads > 1) {
-        wp->threads = calloc(wp->nthreads, sizeof(pthread_t));
+        wp->threads = calloc(wp->nthreads, sizeof(apriltag_pthread_t));
 
-        pthread_mutex_init(&wp->mutex, NULL);
-        pthread_cond_init(&wp->startcond, NULL);
-        pthread_cond_init(&wp->endcond, NULL);
+        apriltag_pthread_mutex_init(&wp->mutex, NULL);
+        apriltag_pthread_cond_init(&wp->startcond, NULL);
+        apriltag_pthread_cond_init(&wp->endcond, NULL);
 
         for (int i = 0; i < nthreads; i++) {
-            int res = pthread_create(&wp->threads[i], NULL, worker_thread, wp);
+            int res = apriltag_pthread_create(&wp->threads[i], NULL, worker_thread, wp);
             if (res != 0) {
                 debug_print("Insufficient system resources to create workerpool threads\n");
-                // errno already set to EAGAIN by pthread_create() failure
+                // errno already set to EAGAIN by apriltag_pthread_create() failure
                 return NULL;
             }
         }
 
         // Wait for the worker threads to be ready
-        pthread_mutex_lock(&wp->mutex);
+        apriltag_pthread_mutex_lock(&wp->mutex);
         while (wp->end_count < wp->nthreads) {
-            pthread_cond_wait(&wp->endcond, &wp->mutex);
+            apriltag_pthread_cond_wait(&wp->endcond, &wp->mutex);
         }
-        pthread_mutex_unlock(&wp->mutex);
+        apriltag_pthread_mutex_unlock(&wp->mutex);
     }
 
     return wp;
@@ -138,17 +138,17 @@ void workerpool_destroy(workerpool_t *wp)
         for (int i = 0; i < wp->nthreads; i++)
             workerpool_add_task(wp, NULL, NULL);
 
-        pthread_mutex_lock(&wp->mutex);
+        apriltag_pthread_mutex_lock(&wp->mutex);
         wp->start_predicate = true;
-        pthread_cond_broadcast(&wp->startcond);
-        pthread_mutex_unlock(&wp->mutex);
+        apriltag_pthread_cond_broadcast(&wp->startcond);
+        apriltag_pthread_mutex_unlock(&wp->mutex);
 
         for (int i = 0; i < wp->nthreads; i++)
-            pthread_join(wp->threads[i], NULL);
+            apriltag_pthread_join(wp->threads[i], NULL);
 
-        pthread_mutex_destroy(&wp->mutex);
-        pthread_cond_destroy(&wp->startcond);
-        pthread_cond_destroy(&wp->endcond);
+        apriltag_pthread_mutex_destroy(&wp->mutex);
+        apriltag_pthread_cond_destroy(&wp->startcond);
+        apriltag_pthread_cond_destroy(&wp->endcond);
         free(wp->threads);
     }
 
@@ -168,9 +168,9 @@ void workerpool_add_task(workerpool_t *wp, void (*f)(void *p), void *p)
     t.p = p;
 
     if (wp->nthreads > 1) {
-        pthread_mutex_lock(&wp->mutex);
+        apriltag_pthread_mutex_lock(&wp->mutex);
         zarray_add(wp->tasks, &t);
-        pthread_mutex_unlock(&wp->mutex);
+        apriltag_pthread_mutex_unlock(&wp->mutex);
     } else {
         zarray_add(wp->tasks, &t);
     }
@@ -191,19 +191,19 @@ void workerpool_run_single(workerpool_t *wp)
 void workerpool_run(workerpool_t *wp)
 {
     if (wp->nthreads > 1) {
-        pthread_mutex_lock(&wp->mutex);
+        apriltag_pthread_mutex_lock(&wp->mutex);
         wp->end_count = 0;
         wp->start_predicate = true;
-        pthread_cond_broadcast(&wp->startcond);
+        apriltag_pthread_cond_broadcast(&wp->startcond);
 
         while (wp->end_count < wp->nthreads) {
 //            printf("caught %d\n", wp->end_count);
-            pthread_cond_wait(&wp->endcond, &wp->mutex);
+            apriltag_pthread_cond_wait(&wp->endcond, &wp->mutex);
         }
 
         wp->taskspos = 0;
         wp->start_predicate = false;
-        pthread_mutex_unlock(&wp->mutex);
+        apriltag_pthread_mutex_unlock(&wp->mutex);
 
         zarray_clear(wp->tasks);
 

@@ -34,32 +34,32 @@ SOFTWARE.
 
 #ifdef _WIN32
 
-typedef CRITICAL_SECTION pthread_mutex_t;
-typedef void pthread_mutexattr_t;
-typedef void pthread_attr_t;
-typedef void pthread_condattr_t;
-typedef void pthread_rwlockattr_t;
-typedef HANDLE pthread_t;
-typedef CONDITION_VARIABLE pthread_cond_t;
+typedef CRITICAL_SECTION apriltag_pthread_mutex_t;
+typedef void apriltag_pthread_mutexattr_t;
+typedef void apriltag_pthread_attr_t;
+typedef void apriltag_pthread_condattr_t;
+typedef void apriltag_pthread_rwlockattr_t;
+typedef HANDLE apriltag_pthread_t;
+typedef CONDITION_VARIABLE apriltag_pthread_cond_t;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-int pthread_create(pthread_t *thread, pthread_attr_t *attr, void *(*start_routine)(void *), void *arg);
-int pthread_join(pthread_t thread, void **value_ptr);
-int pthread_detach(pthread_t);
+int apriltag_pthread_create(apriltag_pthread_t *thread, apriltag_pthread_attr_t *attr, void *(*start_routine)(void *), void *arg);
+int apriltag_pthread_join(apriltag_pthread_t thread, void **value_ptr);
+int apriltag_pthread_detach(apriltag_pthread_t);
 
-int pthread_mutex_init(pthread_mutex_t *mutex, pthread_mutexattr_t *attr);
-int pthread_mutex_destroy(pthread_mutex_t *mutex);
-int pthread_mutex_lock(pthread_mutex_t *mutex);
-int pthread_mutex_unlock(pthread_mutex_t *mutex);
+int apriltag_pthread_mutex_init(apriltag_pthread_mutex_t *mutex, apriltag_pthread_mutexattr_t *attr);
+int apriltag_pthread_mutex_destroy(apriltag_pthread_mutex_t *mutex);
+int apriltag_pthread_mutex_lock(apriltag_pthread_mutex_t *mutex);
+int apriltag_pthread_mutex_unlock(apriltag_pthread_mutex_t *mutex);
 
-int pthread_cond_init(pthread_cond_t *cond, pthread_condattr_t *attr);
-int pthread_cond_destroy(pthread_cond_t *cond);
-int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex);
-int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex, const struct timespec *abstime);
-int pthread_cond_signal(pthread_cond_t *cond);
-int pthread_cond_broadcast(pthread_cond_t *cond);
+int apriltag_pthread_cond_init(apriltag_pthread_cond_t *cond, apriltag_pthread_condattr_t *attr);
+int apriltag_pthread_cond_destroy(apriltag_pthread_cond_t *cond);
+int apriltag_pthread_cond_wait(apriltag_pthread_cond_t *cond, apriltag_pthread_mutex_t *mutex);
+int apriltag_pthread_cond_timedwait(apriltag_pthread_cond_t *cond, apriltag_pthread_mutex_t *mutex, const struct timespec *abstime);
+int apriltag_pthread_cond_signal(apriltag_pthread_cond_t *cond);
+int apriltag_pthread_cond_broadcast(apriltag_pthread_cond_t *cond);
 
 int sched_yield(void);
 #ifdef __cplusplus
