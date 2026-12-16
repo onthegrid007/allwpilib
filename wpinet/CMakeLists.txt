@@ -10,7 +10,7 @@ file(GLOB wpinet_jni_src src/main/native/cpp/jni/WPINetJNI.cpp)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-if(NOT MSVC AND NOT APPLE)
+if(NOT WIN32 AND NOT APPLE)
     find_library(ATOMIC NAMES atomic libatomic.so.1)
     if(ATOMIC)
         message(STATUS "Found libatomic: ${ATOMIC}")
@@ -19,7 +19,7 @@ endif()
 
 file(GLOB_RECURSE llhttp_native_src src/main/native/thirdparty/llhttp/src/*.c)
 
-if(NOT MSVC)
+if(NOT WIN32)
     set_source_files_properties(
         ${llhttp_native_src}
         PROPERTIES COMPILE_FLAGS "-Wno-error=pedantic -Wno-error=format"
@@ -118,7 +118,7 @@ if(NOT WPILIB_USE_SYSTEM_LIBUV)
         PUBLIC
             $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/main/native/thirdparty/libuv/include>
     )
-    if(NOT MSVC)
+    if(NOT WIN32)
         target_sources(wpinet PRIVATE ${uv_unix_src})
         if(APPLE)
             target_sources(wpinet PRIVATE ${uv_darwin_src})
@@ -141,7 +141,7 @@ else()
     target_link_libraries(wpinet PUBLIC $<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>)
 endif()
 
-if(MSVC)
+if(WIN32)
     target_sources(wpinet PRIVATE ${wpinet_windows_src})
     target_link_libraries(wpinet PUBLIC windowsapp)
 else()
