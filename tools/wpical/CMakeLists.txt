@@ -111,9 +111,8 @@ endif()
 
 target_link_libraries(
     wpical
-    apriltag
-    fields
     wpimath
+    fields
     opencv_highgui
     opencv_imgproc
     opencv_objdetect
@@ -168,9 +167,8 @@ if(WPILIB_WITH_TESTS)
 
     target_link_libraries(
         wpical_test
-        apriltag
-        fields
         wpimath
+        fields
         opencv_highgui
         opencv_objdetect
         opencv_videoio
@@ -216,9 +214,8 @@ if(WPILIB_WITH_IMGUI_TESTS)
     )
     target_link_libraries(
         wpical_imgui_test
-        apriltag
-        fields
         wpimath
+        fields
         opencv_highgui
         opencv_objdetect
         opencv_videoio

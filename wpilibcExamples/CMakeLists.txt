@@ -24,7 +24,7 @@ foreach(example ${EXAMPLES})
     target_include_directories(${example} PUBLIC src/main/cpp/examples/${example}/include)
     target_link_libraries(
         ${example}
-        apriltag
+        wpimath
         drivers
         fields
         wpilibc
@@ -49,7 +49,7 @@ foreach(example ${EXAMPLES})
         target_compile_definitions(Example_${example}_test PUBLIC RUNNING_WPILIB_TESTS)
         target_link_libraries(
             Example_${example}_test
-            apriltag
+            wpimath
             drivers
             fields
             wpilibc
@@ -101,7 +101,7 @@ foreach(snippet ${SNIPPETS})
     target_include_directories(snippet${snippet} PUBLIC src/main/cpp/snippets/${snippet}/include)
     target_link_libraries(
         snippet${snippet}
-        apriltag
+        wpimath
         drivers
         fields
         wpilibc
@@ -127,7 +127,7 @@ foreach(snippet ${SNIPPETS})
         target_compile_definitions(Snippet_${snippet}_test PUBLIC RUNNING_WPILIB_TESTS)
         target_link_libraries(
             Snippet_${snippet}_test
-            apriltag
+            wpimath
             drivers
             fields
             wpilibc

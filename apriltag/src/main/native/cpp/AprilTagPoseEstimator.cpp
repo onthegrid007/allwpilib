@@ -84,7 +84,7 @@ static wpi::math::Transform3d DoEstimateHomography(
     const apriltag_detection_t* detection,
     const AprilTagPoseEstimator::Config& config) {
   auto info = MakeDetectionInfo(detection, config);
-  apriltag_pose_t pose;
+  apriltag_pose_t pose{};
   estimate_pose_for_tag_homography(&info, &pose);
   return MakePose(pose);
 }
@@ -107,10 +107,10 @@ static AprilTagPoseEstimate DoEstimateOrthogonalIteration(
     const apriltag_detection_t* detection,
     const AprilTagPoseEstimator::Config& config, int nIters) {
   auto info = MakeDetectionInfo(detection, config);
-  apriltag_pose_t pose1, pose2;
+  apriltag_pose_t pose1{}, pose2{};
   double err1, err2;
   estimate_tag_pose_orthogonal_iteration(&info, &err1, &pose1, &err2, &pose2,
-                                         nIters, 1e-7);
+                                         nIters);
   return {MakePose(pose1), MakePose(pose2), err1, err2};
 }
 
@@ -134,7 +134,7 @@ static wpi::math::Transform3d DoEstimate(
     const apriltag_detection_t* detection,
     const AprilTagPoseEstimator::Config& config) {
   auto info = MakeDetectionInfo(detection, config);
-  apriltag_pose_t pose;
+  apriltag_pose_t pose{};
   estimate_tag_pose(&info, &pose);
   return MakePose(pose);
 }

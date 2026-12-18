@@ -120,6 +120,7 @@ option(WPILIB_WITH_BENCHMARK "Build the benchmark project" ${PROJECT_IS_TOP_LEVE
 option(WPILIB_WITH_EXECUTABLES "Build executables" ${PROJECT_IS_TOP_LEVEL})
 
 # Options for using a package manager (e.g., vcpkg) for certain dependencies.
+option(WPILIB_USE_SYSTEM_APRILTAG "Use system AprilTag" OFF)
 option(WPILIB_USE_SYSTEM_EIGEN "Use system Eigen" OFF)
 option(WPILIB_USE_SYSTEM_LIBUV "Use system libuv" OFF)
 option(WPILIB_USE_SYSTEM_SLEIPNIR "Use system Sleipnir" OFF)
@@ -321,12 +322,18 @@ if(WPILIB_WITH_NTCORE)
     add_subdirectory(ntcore)
 endif()
 
+set(WPILIB_HAS_APRILTAG OFF)
+if(WPILIB_WITH_WPIMATH AND (WPILIB_WITH_WPILIB OR WPILIB_WITH_WPICAL))
+    set(WPILIB_HAS_APRILTAG ON)
+    set(APRILTAG_DEP_REPLACE "find_dependency(Threads)\nfind_dependency(apriltag 3.4 CONFIG)")
+endif()
+
 if(WPILIB_WITH_WPIMATH)
     set(WPIMATH_DEP_REPLACE "find_dependency(wpimath)")
     add_subdirectory(wpimath)
 endif()
 
-if(WPILIB_WITH_WPILIB OR WPILIB_WITH_WPICAL)
+if(WPILIB_HAS_APRILTAG)
     add_subdirectory(apriltag)
 endif()
 

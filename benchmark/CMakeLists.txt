@@ -13,10 +13,9 @@ wpilib_target_warnings(benchmarkCpp)
 target_link_libraries(
     benchmarkCpp
     PUBLIC
-        $<TARGET_NAME_IF_EXISTS:apriltag>
+        $<TARGET_NAME_IF_EXISTS:wpimath>
         $<TARGET_NAME_IF_EXISTS:wpilibc>
         $<TARGET_NAME_IF_EXISTS:commandsv2>
-        $<TARGET_NAME_IF_EXISTS:wpimath>
         $<TARGET_NAME_IF_EXISTS:wpiutil>
 )
 
